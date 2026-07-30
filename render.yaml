@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: welcome-bot
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: WEBHOOK_URL
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: WELCOME_MESSAGE
+        value: Welcome to the group, {mention}! 👋
+      - key: ADMIN_IDS
+        sync: false
+      - key: SEND_API_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: "20"
