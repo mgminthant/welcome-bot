@@ -19,5 +19,9 @@ services:
         sync: false
       - key: SEND_API_SECRET
         generateValue: true
+      - key: KEEP_ALIVE_ENABLED
+        value: "true"
+      - key: KEEP_ALIVE_MINUTES
+        value: "10"
       - key: NODE_VERSION
         value: "20"

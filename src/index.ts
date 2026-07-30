@@ -1,6 +1,7 @@
 import express from "express";
-import { createBot } from "./bot";
+import { ALLOWED_UPDATES, createBot } from "./bot";
 import { config } from "./config";
+import { startKeepAlive } from "./keepAlive";
 
 async function main() {
   const bot = createBot();
@@ -13,7 +14,7 @@ async function main() {
   });
 
   app.get("/health", (_req, res) => {
-    res.json({ ok: true });
+    res.json({ ok: true, ts: Date.now() });
   });
 
   /**
@@ -58,16 +59,24 @@ async function main() {
 
     app.listen(config.port, async () => {
       console.log(`HTTP listening on :${config.port}`);
-      await bot.telegram.setWebhook(webhookFullUrl);
+      await bot.telegram.setWebhook(webhookFullUrl, {
+        allowed_updates: [...ALLOWED_UPDATES],
+        drop_pending_updates: true,
+      });
       console.log(`Webhook set to ${webhookFullUrl}`);
+      console.log(`allowed_updates: ${ALLOWED_UPDATES.join(", ")}`);
+      startKeepAlive();
     });
   } else {
     app.listen(config.port, () => {
       console.log(`HTTP listening on :${config.port} (polling mode)`);
     });
     await bot.telegram.deleteWebhook({ drop_pending_updates: true });
-    await bot.launch();
+    await bot.launch({
+      allowedUpdates: [...ALLOWED_UPDATES],
+    });
     console.log("Bot started with long polling");
+    startKeepAlive();
   }
 
   const stop = (signal: string) => {

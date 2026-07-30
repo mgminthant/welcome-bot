@@ -22,6 +22,8 @@ function parseAdminIds(raw: string | undefined): Set<number> {
   );
 }
 
+const keepAliveMinutes = Number(process.env.KEEP_ALIVE_MINUTES ?? 10);
+
 export const config = {
   botToken: required("BOT_TOKEN"),
   port: Number(process.env.PORT ?? 3000),
@@ -34,4 +36,11 @@ export const config = {
   sendApiSecret: process.env.SEND_API_SECRET?.trim() || "",
   /** Local/dev: use long polling when WEBHOOK_URL is empty */
   useWebhook: Boolean(process.env.WEBHOOK_URL?.trim()),
+  /** Self-ping interval; Render free sleeps after ~15 min with no inbound traffic */
+  keepAliveMinutes:
+    Number.isFinite(keepAliveMinutes) && keepAliveMinutes > 0
+      ? keepAliveMinutes
+      : 10,
+  keepAliveEnabled: process.env.KEEP_ALIVE_ENABLED !== "false",
+  keepAliveUrl: process.env.KEEP_ALIVE_URL?.replace(/\/$/, "") ?? "",
 };
