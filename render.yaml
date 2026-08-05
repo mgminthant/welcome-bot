@@ -17,6 +17,8 @@ services:
         value: Welcome to the group, {mention}! 👋
       - key: ADMIN_IDS
         sync: false
+      - key: ALLOWED_CHAT_IDS
+        sync: false
       - key: SEND_API_SECRET
         generateValue: true
       - key: KEEP_ALIVE_ENABLED

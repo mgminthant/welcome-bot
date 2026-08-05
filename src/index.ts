@@ -1,6 +1,6 @@
 import express from "express";
 import { ALLOWED_UPDATES, createBot } from "./bot";
-import { config } from "./config";
+import { config, isChatAllowed } from "./config";
 import { startKeepAlive } from "./keepAlive";
 
 async function main() {
@@ -39,6 +39,17 @@ async function main() {
 
     if (chatId === undefined || chatId === null || !text) {
       res.status(400).json({ error: "chatId and text are required" });
+      return;
+    }
+
+    const numericChatId = Number(chatId);
+    if (!Number.isFinite(numericChatId)) {
+      res.status(400).json({ error: "chatId must be a number" });
+      return;
+    }
+
+    if (!isChatAllowed(numericChatId)) {
+      res.status(403).json({ error: "chatId is not in ALLOWED_CHAT_IDS" });
       return;
     }
 
